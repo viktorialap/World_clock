@@ -2,7 +2,7 @@ import streamlit as st
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-st.set_page_config(page_title="WORLD CLOCK 84", page_icon="📟", layout="centered")
+st.set_page_config(page_title="WORLD CLOCK", page_icon="📟", layout="centered")
 
 # Добавляем неоновое свечение, жёсткие рамки и эффект ретро-монитора
 st.markdown("""
@@ -49,9 +49,8 @@ st.markdown("""
 
 st.markdown("""
 <div class="retro-box">
-    <p style="margin:0; font-size: 13px;">&gt; This connection is monitored for time sync.</p>
-    <h1 style="margin: 5px 0 0 0; font-size: 32px;">WORLD CLOCK // 84</h1>
-    <p style="margin:0; font-size: 12px; color: #00CCFF;">СИСТЕМА МИРОВОГО ВРЕМЕНИ v1.984</p>
+    <h1 style="margin: 0; font-size: 32px;">WORLD CLOCK</h1>
+    <p style="margin: 5px 0 0 0; font-size: 13px; color: #00CCFF;">СИСТЕМА МИРОВОГО ВРЕМЕНИ</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -83,7 +82,7 @@ with col2:
 
 time1 = st.time_input("> ВВЕДИТЕ ВРЕМЯ:")
 
-if st.button("[ ЗАПУСТИТЬ ПЕРЕВОД ВРЕМЕНИ ]"):
+if st.button("ПЕРЕВЕСТИ ВРЕМЯ"):
     now = datetime.now()
     tz1 = ZoneInfo(cities[belt1])
     dt1 = datetime(now.year, now.month, now.day, time1.hour, time1.minute, tzinfo=tz1)
