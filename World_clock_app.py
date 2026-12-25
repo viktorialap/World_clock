@@ -103,11 +103,17 @@ with col1:
 with col2:
     belt2 = st.selectbox("> КУДА ПЕРЕВОДИМ:", sorted_cities, key="belt2")
 
-col_time, col_target = st.columns([1, 1])
+def swap_cities():
+    st.session_state["belt1"], st.session_state["belt2"] = st.session_state["belt2"], st.session_state["belt1"]
+
+col_time, col_target, col_swap = st.columns([1.1, 1.2, 1])
 with col_time:
     time1 = st.time_input("> ВВЕДИТЕ ВРЕМЯ:", value=time(0, 0))
 with col_target:
-    click_mode = st.radio("> КЛИК ПО КАРТЕ МЕНЯЕТ:", ["Откуда", "Куда"], horizontal=True)
+    click_mode = st.radio("> КЛИК ПО КАРТЕ:", ["Откуда", "Куда"], horizontal=True)
+with col_swap:
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    st.button("⇄ ПОМЕНЯТЬ", on_click=swap_cities)
 
 target_slot = "1" if click_mode == "Откуда" else "2"
 
