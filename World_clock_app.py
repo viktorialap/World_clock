@@ -1,7 +1,7 @@
 import json
 import streamlit as st
 import streamlit.components.v1 as components
-from datetime import datetime
+from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
 st.set_page_config(page_title="WORLD CLOCK", page_icon="📟", layout="centered")
@@ -49,7 +49,6 @@ st.markdown("""
 st.markdown("""
 <div class="retro-box">
     <h1 style="margin: 0; font-size: 32px; color: #00FF66;">WORLD CLOCK</h1>
-    <p style="margin: 5px 0 0 0; font-size: 13px; color: #00FFFF;">ИНТЕРАКТИВНЫЙ 8-БИТНЫЙ ТЕРМИНАЛ ВРЕМЕНИ</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -106,11 +105,11 @@ with col2:
 
 col_time, col_target = st.columns([1, 1])
 with col_time:
-    time1 = st.time_input("> ВВЕДИТЕ ВРЕМЯ:")
+    time1 = st.time_input("> ВВЕДИТЕ ВРЕМЯ:", value=time(0, 0))
 with col_target:
-    click_mode = st.radio("> КЛИК ПО КАРТЕ МЕНЯЕТ:", ["Откуда (Зелёный)", "Куда (Голубой)"], horizontal=True)
+    click_mode = st.radio("> КЛИК ПО КАРТЕ МЕНЯЕТ:", ["Откуда", "Куда"], horizontal=True)
 
-target_slot = "1" if "Откуда" in click_mode else "2"
+target_slot = "1" if click_mode == "Откуда" else "2"
 
 now_utc = datetime.now(ZoneInfo("UTC"))
 cities_payload = []
@@ -128,7 +127,6 @@ map_html = f"""<!DOCTYPE html>
 <html><head><style>
   body {{ margin:0; padding:0; background:transparent; font-family:'Courier New',monospace; color:#00FF66; user-select:none; }}
   .wrap {{ position:relative; border:2px solid #00FF66; background:#020604; padding:10px; box-shadow:0 0 12px rgba(0,255,102,0.3); }}
-  .hdr {{ display:flex; justify-content:space-between; font-size:11px; color:#00FFFF; margin-bottom:6px; }}
   svg {{ width:100%; height:auto; display:block; background:#030A07; border:1px solid #00FF66; }}
   .node {{ cursor:pointer; }}
   .node:hover {{ stroke:#FFFFFF; stroke-width:1.5; }}
@@ -137,7 +135,6 @@ map_html = f"""<!DOCTYPE html>
   #tt {{ display:none; position:absolute; background:rgba(3,12,8,0.96); border:2px solid #00FFFF; box-shadow:0 0 12px rgba(0,255,255,0.5); padding:8px 10px; font-size:12px; max-width:230px; pointer-events:none; z-index:100; }}
 </style></head><body>
 <div class="wrap" id="box">
-  <div class="hdr"><span>&gt; 8-BIT WORLD RADAR [30 УЗЛОВ]</span><span>НАВЕДИ: СВОДКА • КЛИК: ВЫБОР</span></div>
   <svg viewBox="30 15 275 145">
     <g stroke="#00FF66" stroke-width="0.2" stroke-opacity="0.2">
       <line x1="30" y1="50" x2="305" y2="50"/><line x1="30" y1="85" x2="305" y2="85"/><line x1="30" y1="120" x2="305" y2="120"/>
@@ -214,7 +211,7 @@ cities.forEach(c => {{
 </script>
 </body></html>"""
 
-components.html(map_html, height=345)
+components.html(map_html, height=325)
 
 if st.button("ПЕРЕВЕСТИ ВРЕМЯ"):
     now = datetime.now()
