@@ -5,62 +5,28 @@ from zoneinfo import ZoneInfo
 st.title("Мировые часы")
 
 cities = {
-    "мск": "Europe/Moscow",
-    "москва": "Europe/Moscow",
-    "спб": "Europe/Moscow",
-    "питер": "Europe/Moscow",
-    "воронеж": "Europe/Moscow",
-    "врн": "Europe/Moscow",
-    "екб": "Asia/Yekaterinburg",
-    "екатеринбург": "Asia/Yekaterinburg",
-    "нск": "Asia/Novosibirsk",
-    "новосибирск": "Asia/Novosibirsk",
-    "владивосток": "Asia/Vladivostok",
-    "калининград": "Europe/Kaliningrad",
-    "нй": "America/New_York",
-    "нью-йорк": "America/New_York",
-    "ла": "America/Los_Angeles",
-    "лос-анджелес": "America/Los_Angeles",
-    "лондон": "Europe/London",
-    "париж": "Europe/Paris",
-    "берлин": "Europe/Berlin",
-    "стамбул": "Europe/Istanbul",
-    "дубай": "Asia/Dubai",
-    "пекин": "Asia/Shanghai",
-    "токио": "Asia/Tokyo",
-    "сеул": "Asia/Seoul"
+    "Берлин": "Europe/Berlin",
+    "Владивосток": "Asia/Vladivostok",
+    "Воронеж": "Europe/Moscow",
+    "Дубай": "Asia/Dubai",
+    "Екатеринбург": "Asia/Yekaterinburg",
+    "Калининград": "Europe/Kaliningrad",
+    "Лондон": "Europe/London",
+    "Лос-Анджелес": "America/Los_Angeles",
+    "Москва": "Europe/Moscow",
+    "Новосибирск": "Asia/Novosibirsk",
+    "Нью-Йорк": "America/New_York",
+    "Париж": "Europe/Paris",
+    "Пекин": "Asia/Shanghai",
+    "Санкт-Петербург": "Europe/Moscow",
+    "Сеул": "Asia/Seoul",
+    "Стамбул": "Europe/Istanbul",
+    "Токио": "Asia/Tokyo"
 }
 
-full_names = {
-    "мск": "Москва",
-    "москва": "Москва",
-    "спб": "Санкт-Петербург",
-    "питер": "Санкт-Петербург",
-    "воронеж": "Воронеж",
-    "врн": "Воронеж",
-    "екб": "Екатеринбург",
-    "екатеринбург": "Екатеринбург",
-    "нск": "Новосибирск",
-    "новосибирск": "Новосибирск",
-    "владивосток": "Владивосток",
-    "калининград": "Калининград",
-    "нй": "Нью-Йорк",
-    "нью-йорк": "Нью-Йорк",
-    "ла": "Лос-Анджелес",
-    "лос-анджелес": "Лос-Анджелес",
-    "лондон": "Лондон",
-    "париж": "Париж",
-    "берлин": "Берлин",
-    "стамбул": "Стамбул",
-    "дубай": "Дубай",
-    "пекин": "Пекин",
-    "токио": "Токио",
-    "сеул": "Сеул"
-}
-
-belt1 = st.selectbox("Откуда переводим:", list(cities.keys()))
+belt1 = st.selectbox("Откуда переводим:", sorted(cities.keys()))
 time1 = st.time_input("Выберите время:")
-belt2 = st.selectbox("Куда переводим:", list(cities.keys()))
+belt2 = st.selectbox("Куда переводим:", sorted(cities.keys()))
 
 if st.button("Перевести время"):
     now = datetime.now()
@@ -70,6 +36,6 @@ if st.button("Перевести время"):
     dt2 = dt1.astimezone(tz2)
 
     st.metric(
-        label=f"{full_names[belt1]} ({time1.strftime('%H:%M')}) → {full_names[belt2]}",
+        label=f"{belt1} ({time1.strftime('%H:%M')}) → {belt2}",
         value=dt2.strftime("%H:%M")
     )
