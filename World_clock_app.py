@@ -111,17 +111,42 @@ with col_target:
 
 target_slot = "1" if click_mode == "Откуда" else "2"
 
+# Генерируем линию, 30 пикселей городов и подписи прямо в Python
 now_utc = datetime.now(ZoneInfo("UTC"))
-cities_payload = []
+_, x1, y1, _, _ = cities_data[belt1]
+_, x2, y2, _, _ = cities_data[belt2]
+
+svg_elements = [
+    f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3,2"/>'
+]
+
 for name, (tz_name, cx, cy, color, desc) in cities_data.items():
     local_dt = now_utc.astimezone(ZoneInfo(tz_name))
     off = local_dt.strftime("%z")
-    cities_payload.append({
-        "name": name, "x": cx, "y": cy, "color": color, "desc": desc,
-        "utc": f"UTC{off[:3]}:{off[3:]}", "now": local_dt.strftime("%H:%M")
-    })
+    utc_str = f"UTC{off[:3]}:{off[3:]}"
+    now_str = local_dt.strftime("%H:%M")
 
-cities_json = json.dumps(cities_payload, ensure_ascii=False)
+    is_from = (name == belt1)
+    is_to = (name == belt2)
+    is_active = is_from or is_to
+    sz = 6 if is_active else 3.8
+    fill_color = "#00FF66" if is_from else ("#00FFFF" if is_to else color)
+    cls = "node blink" if is_active else "node"
+
+    svg_elements.append(
+        f'<a href="?city={name}&target={target_slot}" target="_top">'
+        f'<rect class="{cls}" x="{cx - sz/2}" y="{cy - sz/2}" width="{sz}" height="{sz}" fill="{fill_color}" '
+        f'data-name="{name.upper()} ({utc_str})" data-now="СЕЙЧАС: {now_str}" data-desc="{desc}"/>'
+        f'</a>'
+    )
+
+    if is_active:
+        ty = cy - 6 if is_from else cy + 11
+        svg_elements.append(
+            f'<text x="{cx}" y="{ty}" fill="{fill_color}" font-size="6.5" '
+            f'font-family="Courier New" font-weight="bold" text-anchor="middle">{name.upper()}</text>'
+        )
+dynamic_svg = "\n".join(svg_elements)
 
 map_html = f"""<!DOCTYPE html>
 <html><head><style>
@@ -159,59 +184,34 @@ map_html = f"""<!DOCTYPE html>
     <g fill="#1B0A2B" stroke="#BD00FF" stroke-width="0.7">
       <rect x="252" y="108" width="32" height="20"/><rect x="288" y="132" width="8" height="6"/>
     </g>
-    <g id="layer"></g>
+    {dynamic_svg}
   </svg>
-  <div id="tt"><div id="tt-n" style="font-weight:bold;color:#FFE600;"></div><div id="tt-t" style="color:#00FF66;font-weight:bold;margin:2px 0;"></div><div id="tt-d" style="color:#C8FFE0;font-size:11px;"></div></div>
+  <div id="tt">
+    <div id="tt-n" style="font-weight:bold;color:#FFE600;"></div>
+    <div id="tt-t" style="color:#00FF66;font-weight:bold;margin:2px 0;"></div>
+    <div id="tt-d" style="color:#C8FFE0;font-size:11px;"></div>
+  </div>
 </div>
 <script>
-const cities = {cities_json};
-const sFrom = "{belt1}", sTo = "{belt2}", slot = "{target_slot}";
-const layer = document.getElementById("layer"), tt = document.getElementById("tt"), box = document.getElementById("box");
-const ns = "http://w3.org";
-const c1 = cities.find(c => c.name === sFrom), c2 = cities.find(c => c.name === sTo);
-if (c1 && c2) {{
-  const l = document.createElementNS(ns, "line");
-  l.setAttribute("x1", c1.x); l.setAttribute("y1", c1.y); l.setAttribute("x2", c2.x); l.setAttribute("y2", c2.y);
-  l.setAttribute("stroke", "#FFFFFF"); l.setAttribute("stroke-width", "1"); l.setAttribute("stroke-dasharray", "3,2");
-  layer.appendChild(l);
-}}
-cities.forEach(c => {{
-  const isF = c.name === sFrom, isT = c.name === sTo, act = isF || isT, sz = act ? 6 : 3.6;
-  const r = document.createElementNS(ns, "rect");
-  r.setAttribute("x", c.x - sz/2); r.setAttribute("y", c.y - sz/2); r.setAttribute("width", sz); r.setAttribute("height", sz);
-  r.setAttribute("fill", isF ? "#00FF66" : (isT ? "#00FFFF" : c.color));
-  r.setAttribute("class", act ? "node blink" : "node");
-  r.addEventListener("mousemove", e => {{
+const tt = document.getElementById("tt"), box = document.getElementById("box");
+document.querySelectorAll(".node").forEach(el => {{
+  el.addEventListener("mousemove", e => {{
     const b = box.getBoundingClientRect();
-    document.getElementById("tt-n").textContent = c.name.toUpperCase() + " (" + c.utc + ")";
-    document.getElementById("tt-t").textContent = "СЕЙЧАС: " + c.now;
-    document.getElementById("tt-d").textContent = c.desc;
+    document.getElementById("tt-n").textContent = el.dataset.name;
+    document.getElementById("tt-t").textContent = el.dataset.now;
+    document.getElementById("tt-d").textContent = el.dataset.desc;
     tt.style.display = "block";
     let lx = e.clientX - b.left + 12, ty = e.clientY - b.top - 10;
     if (lx + 235 > b.width) lx = e.clientX - b.left - 235;
     if (ty + 85 > b.height) ty = b.height - 90;
     tt.style.left = Math.max(5, lx) + "px"; tt.style.top = Math.max(5, ty) + "px";
   }});
-  r.addEventListener("mouseleave", () => {{ tt.style.display = "none"; }});
-  r.addEventListener("click", () => {{
-    const u = new URL(window.parent.location.href);
-    u.searchParams.set("city", c.name); u.searchParams.set("target", slot);
-    window.parent.location.href = u.toString();
-  }});
-  layer.appendChild(r);
-  if (act) {{
-    const t = document.createElementNS(ns, "text");
-    t.setAttribute("x", c.x); t.setAttribute("y", isF ? c.y - 6 : c.y + 11);
-    t.setAttribute("fill", isF ? "#00FF66" : "#00FFFF"); t.setAttribute("font-size", "6.5");
-    t.setAttribute("font-family", "Courier New"); t.setAttribute("font-weight", "bold"); t.setAttribute("text-anchor", "middle");
-    t.textContent = c.name.toUpperCase();
-    layer.appendChild(t);
-  }}
+  el.addEventListener("mouseleave", () => {{ tt.style.display = "none"; }});
 }});
 </script>
 </body></html>"""
 
-components.html(map_html, height=325)
+components.html(map_html, height=330)
 
 if st.button("ПЕРЕВЕСТИ ВРЕМЯ"):
     now = datetime.now()
